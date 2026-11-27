@@ -56,14 +56,96 @@ export function getProjectsLines(): TerminalLine[] {
   ];
 }
 
-export function runCommand(
-  input: string,
-  section: Section,
-): {
+export function getSocialsLines(): TerminalLine[] {
+  return [
+    { type: "output", text: "Socials" },
+    { type: "output", text: "Find me online.", variant: "hint" },
+    { type: "output", text: "" },
+    ...portfolio.socials.flatMap((social) => [
+      {
+        type: "link" as const,
+        label: social.label,
+        href: social.href,
+      },
+      { type: "output" as const, text: "" },
+    ]),
+  ];
+}
+
+export function getInitialLines(section: Section): TerminalLine[] {
+  if (section === "projects") return getProjectsLines();
+  if (section === "socials") return getSocialsLines();
+  return getHomeLines();
+}
+
+type CommandResult = {
   lines: TerminalLine[];
   nextSection?: Section;
   clear?: boolean;
-} {
+};
+
+function helpResult(): CommandResult {
+  return {
+    lines: [
+      { type: "output", text: "Available commands:", variant: "help-heading" },
+      { type: "output", text: "" },
+      ...helpCommands.map(({ cmd, desc }) => ({
+        type: "output" as const,
+        text: `${cmd.padEnd(16)} - ${desc}`,
+        variant: "help-row" as const,
+      })),
+      { type: "output", text: "" },
+      {
+        type: "output",
+        text: "Some commands aren't listed. Try things.",
+        variant: "help-hint",
+      },
+    ],
+  };
+}
+
+function lsResult(arg: string): CommandResult {
+  if (arg === "socials") {
+    return {
+      lines: portfolio.socials.map((social) => ({
+        type: "link" as const,
+        label: social.label,
+        href: social.href,
+      })),
+    };
+  }
+  if (arg === "projects") {
+    return {
+      lines: portfolio.projects.map((project) => ({
+        type: "link" as const,
+        label: project.name,
+        href: project.href,
+        description: project.description,
+      })),
+    };
+  }
+  return {
+    lines: [
+      { type: "output", text: "home  projects  socials" },
+      { type: "output", text: "Try: ls socials · ls projects", variant: "hint" },
+    ],
+  };
+}
+
+function cdResult(arg: string): CommandResult {
+  if (arg === "home" || arg === "~" || arg === "") {
+    return { lines: [], nextSection: "home" };
+  }
+  if (arg === "projects") {
+    return { lines: [], nextSection: "projects" };
+  }
+  if (arg === "socials") {
+    return { lines: [], nextSection: "socials" };
+  }
+  return { lines: [{ type: "error", text: `cd: ${arg || "?"}: No such directory` }] };
+}
+
+export function runCommand(input: string, section: Section): CommandResult {
   const trimmed = input.trim();
   if (!trimmed) return { lines: [] };
 
@@ -72,24 +154,7 @@ export function runCommand(
 
   switch (command.toLowerCase()) {
     case "help":
-      return {
-        lines: [
-          { type: "output", text: "Available commands:", variant: "help-heading" },
-          { type: "output", text: "" },
-          ...helpCommands.map(({ cmd, desc }) => ({
-            type: "output" as const,
-            text: `${cmd.padEnd(16)} - ${desc}`,
-            variant: "help-row" as const,
-          })),
-          { type: "output", text: "" },
-          {
-            type: "output",
-            text: "Some commands aren't listed. Try things.",
-            variant: "help-hint",
-          },
-        ],
-      };
-
+      return helpResult();
     case "whoami":
       return {
         lines: [
@@ -100,7 +165,6 @@ export function runCommand(
           { type: "output", text: portfolio.bio, variant: "hint" },
         ],
       };
-
     case "pwd":
       return {
         lines: [
@@ -110,47 +174,13 @@ export function runCommand(
           },
         ],
       };
-
     case "clear":
     case "cls":
       return { lines: [], clear: true };
-
     case "ls":
-      if (arg === "socials") {
-        return {
-          lines: portfolio.socials.map((social) => ({
-            type: "link" as const,
-            label: social.label,
-            href: social.href,
-          })),
-        };
-      }
-      if (arg === "projects") {
-        return {
-          lines: portfolio.projects.map((project) => ({
-            type: "link" as const,
-            label: project.name,
-            href: project.href,
-            description: project.description,
-          })),
-        };
-      }
-      return {
-        lines: [
-          { type: "output", text: "home  projects" },
-          { type: "output", text: "Try: ls socials · ls projects", variant: "hint" },
-        ],
-      };
-
+      return lsResult(arg);
     case "cd":
-      if (arg === "home" || arg === "~" || arg === "") {
-        return { lines: [], nextSection: "home" };
-      }
-      if (arg === "projects") {
-        return { lines: [], nextSection: "projects" };
-      }
-      return { lines: [{ type: "error", text: `cd: ${arg || "?"}: No such directory` }] };
-
+      return cdResult(arg);
     default:
       return {
         lines: [{ type: "error", text: `command not found: ${command}` }],

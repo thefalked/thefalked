@@ -27,11 +27,13 @@ describe("portfolio data", () => {
 });
 
 describe("asciiBanner", () => {
-  it("uses figlet-style art with preserved spacing", () => {
+  it("uses a compact stacked figlet banner", () => {
     expect(asciiBanner).toContain("____");
     expect(asciiBanner).toContain("/ ___");
     expect(asciiBanner).not.toContain("Guiliano");
     expect(asciiBanner.startsWith("  ____")).toBe(true);
+    const widest = Math.max(...asciiBanner.split("\n").map((line) => line.length));
+    expect(widest).toBeLessThanOrEqual(42);
   });
 });
 
@@ -40,6 +42,7 @@ describe("navItems", () => {
     expect(navItems).toEqual([
       { label: "cd home", section: "home", path: "/" },
       { label: "cd projects", section: "projects", path: "/projects" },
+      { label: "cd socials", section: "socials", path: "/socials" },
     ]);
   });
 });
@@ -54,6 +57,7 @@ describe("helpCommands", () => {
     expect(commands).toContain("ls projects");
     expect(commands).toContain("cd home");
     expect(commands).toContain("cd projects");
+    expect(commands).toContain("cd socials");
     expect(commands).toContain("pwd");
     expect(commands).toContain("clear");
   });

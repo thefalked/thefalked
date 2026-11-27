@@ -1,21 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Section } from "../../data/portfolio";
-import {
-  getHomeLines,
-  getProjectsLines,
-  getPrompt,
-  runCommand,
-  type TerminalLine,
-} from "../../utils/commands";
+import { getInitialLines, getPrompt, runCommand, type TerminalLine } from "../../utils/commands";
 
 type HistoryEntry = {
   command: string;
   lines: TerminalLine[];
 };
-
-function getInitialLines(section: Section): TerminalLine[] {
-  return section === "home" ? getHomeLines() : getProjectsLines();
-}
 
 export function useTerminalState(section: Section, onNavigate: (section: Section) => void) {
   const [lines, setLines] = useState<TerminalLine[]>(() => getInitialLines(section));

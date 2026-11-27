@@ -9,7 +9,8 @@ describe("RootLayout", () => {
 
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Interactive terminal" })).toBeInTheDocument();
-    expect(screen.getByText("[session active]")).toBeInTheDocument();
+    expect(screen.getByText("[channel live]")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Quick replies" })).toBeInTheDocument();
     expect(document.title).toBe(portfolio.name);
   });
 
@@ -18,5 +19,12 @@ describe("RootLayout", () => {
 
     expect(document.title).toBe(`Projects — ${portfolio.name}`);
     expect(screen.getByText("Projects")).toBeInTheDocument();
+  });
+
+  it("updates document title on socials route", async () => {
+    await renderWithRouter(undefined, { initialPath: "/socials" });
+
+    expect(document.title).toBe(`Socials — ${portfolio.name}`);
+    expect(screen.getByText("Socials")).toBeInTheDocument();
   });
 });

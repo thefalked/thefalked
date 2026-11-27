@@ -10,4 +10,8 @@ describe("getDocumentTitle", () => {
   it("returns projects title on projects section", () => {
     expect(getDocumentTitle("projects")).toBe(`Projects — ${portfolio.name}`);
   });
+
+  it("returns socials title on socials section", () => {
+    expect(getDocumentTitle("socials")).toBe(`Socials — ${portfolio.name}`);
+  });
 });

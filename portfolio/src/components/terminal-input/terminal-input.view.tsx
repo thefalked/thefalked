@@ -9,18 +9,20 @@ import { TERMINAL_INPUT_PLACEHOLDER } from "./terminal-input.content";
 
 const terminalInput = tv({
   slots: {
-    form: "min-w-0 shrink-0 border-t border-border pt-3 lg:pt-3.5",
-    label: "flex min-w-0 items-baseline gap-x-1 text-terminal-md",
+    form: "min-w-0 shrink-0 border-t border-border pt-1.5 @[420px]/screen:pt-3.5",
+    label: ["flex min-w-0 items-baseline gap-x-1", "text-[clamp(0.55rem,3.2cqi,0.9rem)]"],
     prompt: "shrink-0 font-medium leading-[inherit] text-neon neon-glow-soft",
     field: "relative min-w-0 flex-1",
     input: [
       "relative z-1 w-full min-h-0 border-0 bg-transparent",
-      "text-[max(16px,1em)] text-text-bright caret-neon outline-none",
-      "lg:text-terminal-md",
+      // 16px floor avoids iOS input zoom on narrow screens.
+      "text-[16px] text-text-bright caret-neon outline-none",
+      "@[420px]/screen:text-terminal-md",
     ],
     hint: [
       "terminal-input-hint pointer-events-none absolute inset-0 z-0",
-      "truncate text-neon-dim",
+      "truncate text-[clamp(0.5rem,3cqi,0.85rem)] text-neon-dim",
+      "@[420px]/screen:text-[length:inherit]",
     ],
     srOnly: "sr-only",
   },

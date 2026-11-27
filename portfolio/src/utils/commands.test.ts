@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { getHomeLines, getProjectsLines, getPrompt, runCommand } from "./commands";
+import { getHomeLines, getProjectsLines, getPrompt, getSocialsLines, runCommand } from "./commands";
+
 import { asciiBanner, helpCommands, portfolio } from "../data/portfolio";
 
 describe("getPrompt", () => {
@@ -9,6 +10,10 @@ describe("getPrompt", () => {
 
   it("returns projects prompt with section name", () => {
     expect(getPrompt("projects")).toBe("thefalked@portfolio:projects$");
+  });
+
+  it("returns socials prompt with section name", () => {
+    expect(getPrompt("socials")).toBe("thefalked@portfolio:socials$");
   });
 });
 
@@ -45,6 +50,19 @@ describe("getProjectsLines", () => {
       label: portfolio.projects[0].name,
       href: portfolio.projects[0].href,
       description: portfolio.projects[0].description,
+    });
+  });
+});
+
+describe("getSocialsLines", () => {
+  it("lists every social link", () => {
+    const links = getSocialsLines().filter((line) => line.type === "link");
+
+    expect(links).toHaveLength(portfolio.socials.length);
+    expect(links[0]).toMatchObject({
+      type: "link",
+      label: portfolio.socials[0].label,
+      href: portfolio.socials[0].href,
     });
   });
 });
@@ -115,7 +133,7 @@ describe("runCommand", () => {
     const result = runCommand("ls", "home");
 
     expect(result.lines).toEqual([
-      { type: "output", text: "home  projects" },
+      { type: "output", text: "home  projects  socials" },
       { type: "output", text: "Try: ls socials · ls projects", variant: "hint" },
     ]);
   });
@@ -124,6 +142,7 @@ describe("runCommand", () => {
     expect(runCommand("cd home", "projects")).toEqual({ lines: [], nextSection: "home" });
     expect(runCommand("cd ~", "projects")).toEqual({ lines: [], nextSection: "home" });
     expect(runCommand("cd projects", "home")).toEqual({ lines: [], nextSection: "projects" });
+    expect(runCommand("cd socials", "home")).toEqual({ lines: [], nextSection: "socials" });
   });
 
   it("returns error for unknown cd target", () => {

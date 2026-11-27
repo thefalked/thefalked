@@ -5,28 +5,28 @@ import { tv } from "tailwind-variants";
 
 const terminal = tv({
   slots: {
-    root: [
-      "flex min-h-70 h-full w-full min-w-0 max-w-terminal",
-      "flex-col overflow-hidden border border-border",
-      "bg-surface-elevated backdrop-blur-md shadow-neon-card",
-      "lg:min-h-0 lg:max-h-dvh lg:rounded-terminal-sm",
-    ],
+    root: ["flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent"],
     titlebar: [
-      "flex min-w-0 items-center justify-between gap-2",
-      "border-b border-border px-3 py-3",
-      "lg:gap-3 lg:px-4 lg:py-3.5",
+      "flex min-w-0 items-center justify-between gap-1",
+      "border-b border-border px-1.5 py-1",
+      "@[420px]/screen:gap-3 @[420px]/screen:px-3.5 @[420px]/screen:py-3",
     ],
-    controls: "flex shrink-0 gap-1.5",
-    controlRed: "h-2.5 w-2.5 rounded-full bg-control-red",
-    controlYellow: "h-2.5 w-2.5 rounded-full bg-control-yellow",
-    controlGreen: "h-2.5 w-2.5 rounded-full bg-control-green",
+    controls: "flex shrink-0 gap-1",
+    controlRed:
+      "h-1.5 w-1.5 rounded-full bg-control-red @[420px]/screen:h-2.5 @[420px]/screen:w-2.5",
+    controlYellow:
+      "h-1.5 w-1.5 rounded-full bg-control-yellow @[420px]/screen:h-2.5 @[420px]/screen:w-2.5",
+    controlGreen:
+      "h-1.5 w-1.5 rounded-full bg-control-green @[420px]/screen:h-2.5 @[420px]/screen:w-2.5",
     title: [
-      "min-w-0 truncate text-right text-terminal-2xs text-text-muted",
-      "lg:text-terminal-link",
+      "min-w-0 truncate text-right text-text-muted",
+      "text-[clamp(0.45rem,2.1cqi,0.82rem)]",
+      "@[420px]/screen:text-terminal-link",
     ],
     body: [
       "flex min-h-0 flex-1 flex-col overflow-hidden",
-      "px-3 pt-4 pb-3 lg:px-4 lg:pt-5 lg:pb-4",
+      "px-1.5 pt-1.5 pb-1",
+      "@[420px]/screen:px-3.5 @[420px]/screen:pt-4 @[420px]/screen:pb-3",
     ],
   },
 });

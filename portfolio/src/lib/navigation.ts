@@ -1,13 +1,24 @@
-import type { Section } from "../data/portfolio";
+import { channelOrder, type Section } from "../data/portfolio";
 
 export function pathToSection(pathname: string): Section {
-  return pathname.startsWith("/projects") ? "projects" : "home";
+  if (pathname.startsWith("/projects")) return "projects";
+  if (pathname.startsWith("/socials")) return "socials";
+  return "home";
 }
 
 export function sectionToPath(section: Section) {
-  return section === "projects" ? "/projects" : "/";
+  if (section === "projects") return "/projects";
+  if (section === "socials") return "/socials";
+  return "/";
 }
 
 export function getWindowPath(section: Section) {
   return section === "home" ? "~" : section;
+}
+
+export function getAdjacentSection(section: Section, direction: "prev" | "next"): Section {
+  const index = channelOrder.indexOf(section);
+  const offset = direction === "next" ? 1 : -1;
+  const nextIndex = (index + offset + channelOrder.length) % channelOrder.length;
+  return channelOrder[nextIndex] ?? section;
 }

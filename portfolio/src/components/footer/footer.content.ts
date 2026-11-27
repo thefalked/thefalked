@@ -5,5 +5,6 @@ export function getFooterContent() {
     name: portfolio.name,
     year: new Date().getFullYear(),
     socials: portfolio.socials,
-  } as const;
+    status: "[channel live]",
+  };
 }
