@@ -27,6 +27,19 @@ export function useSceneQuality() {
     sampleRef.current = createFpsSampleState();
   }, [compact]);
 
+  // Reset FPS streaks on resize so a keyboard open/close does not thrash tiers.
+  useEffect(() => {
+    const onResize = () => {
+      sampleRef.current = createFpsSampleState();
+    };
+    window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
+  }, []);
+
   const onFrameDelta = useCallback((deltaSeconds: number) => {
     const result = sampleFps(sampleRef.current, deltaSeconds * 1000, tierRef.current);
     sampleRef.current = result.state;

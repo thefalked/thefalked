@@ -40,20 +40,30 @@ export function useViewportFitScale({
 }: UseViewportFitScaleArgs) {
   const { camera, size } = useThree();
   const insetsRef = useRef<FitInsets>(measureChromeInsets(size.width, size.height, mode));
+  // Ignore keyboard-driven height shrink so the phone/CRT does not collapse.
+  const layoutSizeRef = useRef({ width: size.width, height: size.height });
 
   useFrame(() => {
     const group = groupRef.current;
     if (!group || !(camera instanceof PerspectiveCamera)) return;
 
-    const insets = measureChromeInsets(size.width, size.height, mode);
+    const layout = layoutSizeRef.current;
+    if (Math.abs(size.width - layout.width) > 1) {
+      layout.width = size.width;
+      layout.height = size.height;
+    } else if (size.height > layout.height + 1) {
+      layout.height = size.height;
+    }
+
+    const insets = measureChromeInsets(layout.width, layout.height, mode);
     insetsRef.current = insets;
 
     const distance = Math.abs(camera.position.z - group.position.z);
     const nextScale = computeViewportFitScale({
       fovDeg: camera.fov,
       distance,
-      viewportWidth: size.width,
-      viewportHeight: size.height,
+      viewportWidth: layout.width,
+      viewportHeight: layout.height,
       modelWidth,
       modelHeight,
       insets,
@@ -74,7 +84,7 @@ export function useViewportFitScale({
         scale: nextScale,
         modelFrontZ,
         modelBottomLocal,
-        viewportHeight: size.height,
+        viewportHeight: layout.height,
         bottomInset: alignInset,
       });
       if (Math.abs(group.position.y - nextY) > 0.001) {

@@ -12,11 +12,23 @@ type UseTerminalInputOptions = {
   onHistory: (direction: "up" | "down") => string | null;
 };
 
+function shouldAutofocusTerminal() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  // Coarse pointers (phones) open the OS keyboard on focus, which shrinks the
+  // phone shell. Only autofocus when a fine pointer is available.
+  try {
+    return window.matchMedia("(pointer: fine)").matches;
+  } catch {
+    return true;
+  }
+}
+
 export function useTerminalInput({ prompt, onSubmit, onHistory }: UseTerminalInputOptions) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!shouldAutofocusTerminal()) return;
     inputRef.current?.focus();
   }, [prompt]);
 

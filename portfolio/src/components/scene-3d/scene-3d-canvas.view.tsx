@@ -78,7 +78,11 @@ export function Scene3DCanvasView({
           </>
         )}
         <QualitySampler onFrameDelta={onFrameDelta} />
-        <MatrixRainView count={config.particles} compact={compact} />
+        <MatrixRainView
+          key={`rain-${config.particles}-${compact ? "m" : "d"}`}
+          count={config.particles}
+          compact={compact}
+        />
         {compact ? (
           <PhoneShell section={section} poweredOn={poweredOn} onTogglePower={onTogglePower} />
         ) : (

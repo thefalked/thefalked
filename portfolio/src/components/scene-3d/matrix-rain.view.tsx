@@ -116,17 +116,26 @@ export function MatrixRainView({ count, compact = false }: MatrixRainViewProps) 
     };
   }, [atlasTexture]);
 
+  // Drop stale attributes when the particle budget changes. useFrame rebinds them.
+  useEffect(() => {
+    glyphAttr.current = null;
+    brightAttr.current = null;
+  }, [brightArray, count, glyphArray]);
+
   useFrame((_, delta) => {
     const mesh = meshRef.current;
     if (!mesh || !atlasTexture) return;
 
     if (!glyphAttr.current || !brightAttr.current) {
-      glyphAttr.current = new InstancedBufferAttribute(glyphArray, 1);
-      glyphAttr.current.setUsage(DynamicDrawUsage);
-      brightAttr.current = new InstancedBufferAttribute(brightArray, 1);
-      brightAttr.current.setUsage(DynamicDrawUsage);
-      mesh.geometry.setAttribute("aGlyph", glyphAttr.current);
-      mesh.geometry.setAttribute("aBright", brightAttr.current);
+      const nextGlyph = new InstancedBufferAttribute(glyphArray, 1);
+      nextGlyph.setUsage(DynamicDrawUsage);
+      const nextBright = new InstancedBufferAttribute(brightArray, 1);
+      nextBright.setUsage(DynamicDrawUsage);
+      mesh.geometry.setAttribute("aGlyph", nextGlyph);
+      mesh.geometry.setAttribute("aBright", nextBright);
+      mesh.count = count;
+      glyphAttr.current = nextGlyph;
+      brightAttr.current = nextBright;
     }
 
     // Intersect the pointer ray with the rain plane (glyphs live near z = -2.5).
